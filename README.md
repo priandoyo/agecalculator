@@ -1,22 +1,107 @@
-
 # Hello World Age Calculator
 
-A simple web application built with Python's native `http.server` module. It accepts a name and year of birth, calculates the age, and returns an HTML page.
+A simple web application built using Python's native HTTP server.
 
-This repository contains two versions for different execution environments:
+This project demonstrates how to build and run the same web application in two different computing environments:
 
-| File | Environment | Execution |
-|---|---|---|
-| `app_colab.py` | Google Colab | Notebook execution with Colab proxy |
-| `app.py` | Google Cloud Shell | Native Python HTTP server |
+1. **Google Colab** – Notebook-based Python execution.
+2. **Google Cloud Shell** – Linux-based Python execution.
 
-Both versions use the same application logic and Python standard libraries. No Flask, Django, or Gradio is required.
+The application accepts a user's name and birth year, calculates their age, and displays the result in a web browser.
+
+No Flask, Django, or Gradio is required. Both implementations use Python's built-in HTTP server.
+
+**GitHub Repository:**  
+https://github.com/priandoyo/agecalculator
 
 ---
 
-## 1. Google Colab
+# 1. Application Overview
 
-**Shortcut: Open Colab, paste one cell, and run.**
+The Hello World Age Calculator is a simple web application that demonstrates fundamental web development concepts.
+
+### Application Features
+
+- Displays a Hello World webpage.
+- Accepts a user's name.
+- Accepts a year of birth.
+- Calculates the user's age.
+- Returns the result as an HTML webpage.
+- Processes HTTP GET requests.
+- Generates dynamic HTML using Python.
+
+### Application Screenshots
+
+**Version 1: Google Colab**
+
+![Age Calculator running on Google Colab](agecalculator-colab.jpg)
+
+The application runs directly inside a Google Colab notebook. Google Colab provides a proxy mechanism that allows the browser to access the Python HTTP server.
+
+**Version 2: Google Cloud Shell**
+
+![Age Calculator running on Google Cloud Shell](agecalculator-cloudshell.jpg)
+
+The application runs as a standard Python process inside a Linux environment. Google Cloud Shell Web Preview provides browser access to the application.
+
+---
+
+# 2. Repository Structure
+
+```text
+agecalculator/
+│
+├── app_colab.py
+├── app.py
+├── agecalculator-colab.jpg
+├── agecalculator-cloudshell.jpg
+└── README.md
+```
+
+| File | Description |
+|---|---|
+| app_colab.py | Google Colab implementation |
+| app.py | Google Cloud Shell implementation |
+| agecalculator-colab.jpg | Colab application screenshot |
+| agecalculator-cloudshell.jpg | Cloud Shell application screenshot |
+| README.md | Project documentation |
+
+---
+
+# 3. Version 1: Google Colab
+
+## Architecture
+
+Google Colab provides a managed Python notebook environment.
+
+The application runs inside the Colab runtime. However, the Python server is not directly accessible through the browser's localhost address.
+
+Google Colab provides a proxy mechanism to expose the application.
+
+```text
+          User Browser
+               |
+               |
+               v
+        Google Colab Proxy
+               |
+               |
+               v
+       Python HTTP Server
+          (Colab Runtime)
+               |
+               |
+               v
+        AgeCalculator
+               |
+               |
+               v
+         HTML Response
+```
+
+## How to Run
+
+**Shortcut: Open Google Colab, copy one cell, and execute.**
 
 ### Step 1. Open Google Colab
 
@@ -24,9 +109,9 @@ https://colab.research.google.com/
 
 Create a new notebook.
 
-### Step 2. Run the application
+### Step 2. Download the application from GitHub
 
-Copy and execute this code in a notebook cell:
+Copy and execute:
 
 ```python
 !wget -q https://raw.githubusercontent.com/priandoyo/agecalculator/main/app_colab.py -O app_colab.py
@@ -36,13 +121,17 @@ Copy and execute this code in a notebook cell:
 
 That's it!
 
-The notebook will:
-- Download `app_colab.py` from GitHub.
-- Start the Python HTTP server.
-- Automatically allocate an available port.
-- Generate a Google Colab proxy URL.
-- Display the application inside the notebook.
-- Run an HTTP test.
+Google Colab will download and execute the Python application directly from GitHub.
+
+### Step 3. Access the application
+
+The application will automatically:
+
+1. Start a Python HTTP server.
+2. Find an available network port.
+3. Generate a Google Colab proxy URL.
+4. Display the application inside the notebook.
+5. Run an HTTP test.
 
 ### Expected output
 
@@ -52,31 +141,107 @@ Server running on port: XXXXX
 Application URL: https://...
 ```
 
-The application will appear inside the Colab notebook.
+The application will appear directly inside your notebook.
 
-### Colab architecture
+## Key Colab Technical Concepts
 
-```text
-Google Colab Notebook
-        |
-        v
-    app_colab.py
-        |
-        v
- Python HTTP Server
-        |
-        v
-   Colab Proxy
-        |
-        v
-    Web Browser
+**1. Notebook Execution**
+
+Google Colab runs Python code inside an interactive notebook environment.
+
+The notebook allows multiple cells to execute independently while sharing the same Python runtime.
+
+**2. Background Threading**
+
+The application uses:
+
+```python
+thread = threading.Thread(
+    target=server.serve_forever,
+    daemon=True
+)
+
+thread.start()
 ```
+
+The HTTP server runs in a background thread.
+
+This allows the main notebook execution to continue generating the application URL, displaying the iframe, and running HTTP tests.
+
+**3. Dynamic Port Allocation**
+
+The application uses:
+
+```python
+sock.bind(("0.0.0.0", 0))
+port = sock.getsockname()[1]
+```
+
+The operating system automatically assigns an available port.
+
+This avoids conflicts with other services running inside the Colab runtime.
+
+**4. Google Colab Proxy**
+
+The application uses:
+
+```python
+url = eval_js(
+    f"google.colab.kernel.proxyPort({port})"
+)
+```
+
+This invokes the Colab proxy mechanism to expose the locally running server to the browser.
+
+**5. Embedded Application**
+
+The application uses:
+
+```python
+output.serve_kernel_port_as_iframe(
+    port,
+    height=500
+)
+```
+
+This displays the web application directly inside the notebook using an iframe.
 
 ---
 
-## 2. Google Cloud Shell
+# 4. Version 2: Google Cloud Shell
 
-**Shortcut: Clone the repository and run Python.**
+## Architecture
+
+Google Cloud Shell provides a Linux-based computing environment with a terminal, shell utilities, Git, and Python.
+
+Unlike Colab, the application runs as a standalone Python process.
+
+Cloud Shell provides a Web Preview feature to expose the running application to the browser.
+
+```text
+          User Browser
+               |
+               |
+               v
+     Cloud Shell Web Preview
+               |
+               |
+               v
+       Python HTTP Server
+          (Linux Runtime)
+               |
+               |
+               v
+        AgeCalculator
+               |
+               |
+               v
+         HTML Response
+```
+
+## How to Run
+
+**Shortcut: Clone the GitHub repository and execute the application.**
 
 ### Step 1. Open Google Cloud Shell
 
@@ -84,7 +249,7 @@ https://shell.cloud.google.com/
 
 Open the terminal.
 
-### Step 2. Clone the repository
+### Step 2. Clone the GitHub repository
 
 ```bash
 git clone https://github.com/priandoyo/agecalculator.git
@@ -98,7 +263,7 @@ cd agecalculator
 python3 app.py
 ```
 
-### Expected output
+Expected output:
 
 ```text
 Hello World Age Calculator
@@ -106,17 +271,19 @@ Running on port: 8080
 Press CTRL+C to stop the server
 ```
 
-### Step 4. Open the application
+### Step 4. Access the application
 
-In the Google Cloud Shell toolbar:
+In the Cloud Shell toolbar:
 
-1. Click **Web Preview**.
-2. Select **Preview on port 8080**.
-3. Your application will open in a browser.
+1. Click Web Preview.
+2. Select Preview on port 8080.
+3. The application opens in your browser.
 
-### Update the application
+### Updating the application
 
-After the initial clone, use:
+After the initial Git clone, you do not need to clone the repository again.
+
+Simply execute:
 
 ```bash
 cd agecalculator
@@ -126,177 +293,276 @@ git pull
 python3 app.py
 ```
 
-Stop the application with:
+Stop the application using:
 
 ```text
 CTRL+C
 ```
 
-### Cloud Shell architecture
+## Key Cloud Shell Technical Concepts
 
-```text
-Google Cloud Shell
-        |
-        v
-    Git Pull
-        |
-        v
-      app.py
-        |
-        v
- Python HTTP Server
-        |
-        v
- Cloud Shell Web Preview
-        |
-        v
-    Web Browser
-```
+**1. Linux Process Execution**
 
----
-
-## 3. Test the application
-
-You can test the application using `curl`.
-
-Run this command from another terminal while the server is running:
+The application runs directly as a Python process.
 
 ```bash
-curl "http://127.0.0.1:8080/?name=Anjar&year=1982"
+python3 app.py
 ```
 
-Expected result (in 2026):
+Unlike the Colab implementation, there is no need to create a background thread.
 
-```text
-Hello Anjar! You are 44 years old.
+**2. Fixed or Configurable Port**
+
+The application uses:
+
+```python
+PORT = int(os.environ.get("PORT", 8080))
 ```
 
-The actual HTTP response contains the complete HTML webpage.
+The default port is 8080.
 
-The Colab version also includes an automated HTTP test using Python's `requests` library.
+You can also specify another port:
+
+```bash
+PORT=9000 python3 app.py
+```
+
+**3. Foreground Server Execution**
+
+The application uses:
+
+```python
+server.serve_forever()
+```
+
+This keeps the Python process running and continuously listening for incoming HTTP requests.
+
+The terminal remains occupied while the server is running.
+
+**4. Cloud Shell Web Preview**
+
+Cloud Shell provides its own Web Preview mechanism.
+
+It forwards browser requests to the selected port inside the Cloud Shell environment.
+
+Unlike Colab, the application itself does not need to generate a proxy URL or embed an iframe.
+
+**5. Git Integration**
+
+Cloud Shell supports normal Git operations.
+
+```bash
+git clone
+git pull
+git push
+```
+
+This allows developers to retrieve, update, and maintain application source code directly from a Linux terminal.
 
 ---
 
-## 4. How the application works
+# 5. Google Colab vs Google Cloud Shell
 
-The application follows a basic HTTP request-response cycle.
+Although both environments execute Python, they have different execution models and infrastructure integration.
 
-1. The browser sends an HTTP GET request.
-2. Python extracts the name and birth year from the URL.
-3. The application validates the input.
-4. Python calculates the age.
-5. Python generates an HTML page.
-6. The HTTP server returns the HTML to the browser.
+## 5.1 Conceptual Differences
 
-### Main Python components
-
-| Component | Responsibility |
-|---|---|
-| `BaseHTTPRequestHandler` | Handles incoming HTTP requests |
-| `HTTPServer` | Runs the HTTP server |
-| `urlparse` | Parses the request URL |
-| `parse_qs` | Extracts query parameters |
-| `date` | Gets the current year |
-| `html.escape` | Escapes user input before inserting it into HTML |
-| `HTML` | Provides the web interface |
-
----
-
-## 5. Colab vs Cloud Shell
-
-| Feature | Google Colab | Google Cloud Shell |
+| Dimension | Google Colab | Google Cloud Shell |
 |---|---|---|
-| Python file | `app_colab.py` | `app.py` |
-| GitHub integration | Download raw file | Git clone / pull |
-| Execution | Notebook | Linux terminal |
-| HTTP server | HTTPServer | HTTPServer |
-| Port | Automatically allocated | 8080 by default |
+| Primary purpose | Interactive Python notebooks | Linux development environment |
+| Runtime | Managed notebook runtime | Linux shell environment |
+| Execution model | Notebook cells | Operating system processes |
+| Interface | Jupyter-style notebook | Linux terminal |
+| Application execution | `%run app_colab.py` | `python3 app.py` |
 | Server execution | Background thread | Foreground process |
+| Port allocation | Dynamically assigned | 8080 by default |
 | Browser access | Colab proxy | Web Preview |
-| Embedded iframe | Yes | No |
-| Dependencies | Colab environment | Python standard library |
+| Embedded display | Notebook iframe | Separate browser preview |
+| GitHub integration | Download raw Python file | Git clone / pull |
+| Python dependencies | Colab environment | Python standard library |
 
-### Why two different files?
+## 5.2 Application Deployment Differences
 
-The application logic is essentially identical.
+The most important difference is how each environment manages the HTTP server and exposes it to the browser.
 
-However, Google Colab and Google Cloud Shell provide different mechanisms for exposing a Python HTTP server to the browser.
+### Google Colab
 
-**Google Colab:**
-- Uses the Colab proxy.
-- Generates a browser-accessible URL.
-- Displays the application inside a notebook iframe.
-- Runs the HTTP server in a background thread.
+Colab is designed around interactive notebook execution.
 
-**Google Cloud Shell:**
-- Runs a standard Python HTTP server.
-- Uses port 8080 by default.
-- Uses Cloud Shell Web Preview to access the application.
-- Runs the HTTP server directly in the foreground.
+Its application implementation needs additional integration code:
+
+- Threading to run the server without blocking the notebook.
+- Socket to find an available port.
+- Colab proxy to generate the browser-accessible URL.
+- Iframe integration to display the application inside the notebook.
+- Requests to perform HTTP testing.
+
+### Google Cloud Shell
+
+Cloud Shell is designed around Linux command execution.
+
+Its application implementation is simpler:
+
+- Start the Python application.
+- Listen on a configured port.
+- Keep the server process running.
+- Use Cloud Shell Web Preview to access the application.
+- Use curl to test HTTP responses.
+
+The key point is that the application logic is essentially the same. The differences are primarily in the execution environment and deployment integration.
 
 ---
 
-## 6. Repository structure
+# 6. Key Technical Concepts
 
-```text
-agecalculator/
-│
-├── app_colab.py
-├── app.py
-└── README.md
+This project demonstrates several fundamental concepts in application development and infrastructure.
+
+## 6.1 HTTP Server
+
+Both applications use Python's built-in HTTP server.
+
+```python
+from http.server import BaseHTTPRequestHandler, HTTPServer
 ```
 
-| File | Description |
+`HTTPServer` provides the network server, while `BaseHTTPRequestHandler` handles incoming HTTP requests.
+
+The application implements:
+
+```python
+def do_GET(self):
+```
+
+This method processes HTTP GET requests.
+
+## 6.2 HTTP Request and Response
+
+When a browser accesses the application, it sends an HTTP request.
+
+For example:
+
+```text
+http://localhost:8080/?name=Anjar&year=1982
+```
+
+The Python application extracts the query parameters:
+
+```python
+name = params.get("name", [""])[0]
+
+birth_year = params.get("year", [""])[0]
+```
+
+Then calculates the age:
+
+```python
+age = current_year - year
+```
+
+The server returns the HTML response.
+
+This is the fundamental request-response cycle of web applications.
+
+## 6.3 Network Ports
+
+Both applications listen on a TCP port.
+
+A port identifies a communication endpoint on the host.
+
+Examples:
+
+| Port | Common Usage |
 |---|---|
-| `app_colab.py` | Google Colab implementation |
-| `app.py` | Google Cloud Shell implementation |
-| `README.md` | Project documentation |
+| 22 | SSH |
+| 80 | HTTP |
+| 443 | HTTPS |
+| 3000 | Development web server |
+| 5000 | Flask development server |
+| 8080 | Alternative HTTP server |
+
+Colab dynamically allocates its port, while Cloud Shell uses 8080 by default.
+
+## 6.4 Application vs Infrastructure
+
+An important lesson is that the application logic is separate from the infrastructure used to execute and expose it.
+
+The application consists of:
+
+- Python business logic.
+- HTTP request handling.
+- HTML generation.
+- Age calculation.
+
+The infrastructure integration consists of:
+
+- Runtime environment.
+- Process execution.
+- Network port allocation.
+- Proxying and browser access.
+
+This distinction is fundamental to understanding application portability.
+
+## 6.5 GitHub as Source Code Repository
+
+GitHub stores the application source code.
+
+Colab downloads the raw Python file:
+
+```python
+!wget https://raw.githubusercontent.com/priandoyo/agecalculator/main/app_colab.py
+```
+
+Cloud Shell clones the repository:
+
+```bash
+git clone https://github.com/priandoyo/agecalculator.git
+```
+
+The same repository can therefore support different execution environments.
 
 ---
 
-## 7. Requirements
+# 7. Platform Engineering Learning Path
 
-**Google Colab**
-- Google account
-- Google Colab access
-- Internet connection to download the GitHub file
+This experiment is the first step toward understanding platform engineering.
 
-**Google Cloud Shell**
-- Google account
-- Google Cloud Shell access
-- Python 3
-- Git
+The same application can be developed, executed, and deployed in different environments.
 
-No additional Python packages are required for the Cloud Shell version.
+| Stage | Technology | Learning Objective |
+|---|---|---|
+| 1 | Native Python HTTP Server | Understand HTTP and application logic |
+| 2 | Google Colab | Understand notebook execution and proxying |
+| 3 | Google Cloud Shell | Understand Linux processes and networking |
+| 4 | Docker | Package applications into containers |
+| 5 | Kubernetes | Deploy, manage, and orchestrate containers |
+| 6 | Kubernetes Service | Expose applications through cluster networking |
 
----
+### Next Experiment
 
-## 8. Learning objectives
+The next step is to package this same Age Calculator application using Docker.
 
-This project demonstrates:
+After that, deploy it using Kubernetes.
 
-- Python HTTP server fundamentals.
-- HTTP GET requests and responses.
-- URL parameters and query strings.
-- Dynamic HTML generation.
-- Python application execution.
-- Network ports and TCP/IP.
-- Browser access through port proxying.
-- GitHub source code management.
-- Application portability across execution environments.
-
-## 9. Next steps
-
-This application can be extended into a platform engineering exercise:
-
-1. Run the application in Google Colab.
-2. Run the application in Google Cloud Shell.
-3. Package the application using Docker.
-4. Deploy the application using Kubernetes.
-5. Expose the application through a Kubernetes Service.
-
-The objective is to understand how the same application can be executed and deployed across different computing environments.
+The objective is to understand how an application moves from a local Python process into a containerized workload managed by an orchestration platform.
 
 ---
 
-**Project:** [GitHub - priandoyo/agecalculator](https://github.com/priandoyo/agecalculator)
+# 8. Summary
+
+This project demonstrates that a simple web application can run across different computing environments using the same core application logic.
+
+**Google Colab** provides an interactive notebook environment, with additional mechanisms for running and exposing a web server.
+
+**Google Cloud Shell** provides a Linux environment, where the application runs as a normal operating system process.
+
+The most important lesson:
+
+Application logic and its execution environment are two different things.
+
+Understanding this separation is the foundation for learning application deployment, Docker, Kubernetes, and platform engineering.
+
+---
+
+**Repository:** https://github.com/priandoyo/agecalculator
+
+**Technology:** Python, HTTP, HTML, Linux, Google Colab, Google Cloud Shell, GitHub.
